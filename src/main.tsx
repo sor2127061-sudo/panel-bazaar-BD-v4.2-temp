@@ -24,7 +24,7 @@ try {
 }
 
 // PWA: Service Worker Registration
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !(window as any).Capacitor?.isNativePlatform?.()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(err => {
       console.warn('SW registration failed:', err);
