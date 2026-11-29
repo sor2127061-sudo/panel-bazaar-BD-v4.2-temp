@@ -1,31 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layers, X, Download, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
-
-function CursorSpotlight() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const fn = (e: MouseEvent) => {
-      el.style.setProperty('--cx', `${e.clientX}px`);
-      el.style.setProperty('--cy', `${e.clientY}px`);
-    };
-    window.addEventListener('mousemove', fn, { passive: true });
-    return () => window.removeEventListener('mousemove', fn);
-  }, []);
-  return <div ref={ref} className="cursor-spotlight" aria-hidden />;
-}
-
-function AmbientMesh() {
-  return (
-    <div className="lumen-mesh" aria-hidden>
-      <div className="lumen-mesh__a" />
-      <div className="lumen-mesh__b" />
-      <div className="lumen-mesh__c" />
-    </div>
-  );
-}
 
 const SPLASH_KEY = 'pb_splash_v2';
 
@@ -97,7 +73,7 @@ function InstallBanner() {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
         new Notification('Panel Bazaar BD', {
-          body: 'নতুন স্টক ও অফারের নোটিফিকেশন চালু হয়েছে ✅',
+          body: 'নতুন স্টক ও অফারের নোটিফিকেশন চালু হয়েছে',
           icon: '/icon-192.png',
         });
       }
@@ -110,8 +86,7 @@ function InstallBanner() {
     borderRadius: 16, padding: '1rem',
     boxShadow: '0 8px 32px -4px rgba(0,0,0,0.5)',
     display: 'flex', alignItems: 'center', gap: '0.875rem',
-    animation: 'mob-in 0.4s cubic-bezier(0.34,1.2,0.64,1) forwards',
-    backdropFilter: 'blur(20px)',
+    animation: 'mob-in 150ms ease-out forwards',
   };
 
   return (
@@ -169,8 +144,6 @@ export default function LumenShell({ children }: { children: React.ReactNode }) 
   };
   return (
     <>
-      <AmbientMesh />
-      <CursorSpotlight />
       {showSplash && <SplashScreen onDone={done} />}
       <div style={{ position: 'relative', zIndex: 2 }}>{children}</div>
       <InstallBanner />

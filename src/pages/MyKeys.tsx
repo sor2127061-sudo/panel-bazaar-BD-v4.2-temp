@@ -49,7 +49,7 @@ export default function MyKeys() {
           )
         `)
         .eq('user_id', user.id)
-        .eq('stat', 'delivered')
+        .in('stat', ['delivered', 'completed'])
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -76,7 +76,7 @@ export default function MyKeys() {
   const getDeliverableContent = (stockItem: any) => {
     if (!stockItem) return 'No license data available';
     if (stockItem.item_type === 'key') return stockItem.key_value || 'Key not found';
-    if (stockItem.item_type === 'credentials') return `USER: ${stockItem.username || ''} PASS: ${stockItem.password || ''}`;
+    if (stockItem.item_type === 'credential') return `USER: ${stockItem.username || ''} PASS: ${stockItem.password || ''}`;
     if (stockItem.item_type === 'custom') return stockItem.key_value || 'No info available';
     return stockItem.key_value || '';
   };
@@ -117,7 +117,7 @@ export default function MyKeys() {
               <Key size={20} color="var(--accent)" />
             </div>
             <div>
-              <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+              <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text)' }}>
                 My Keys & Licenses
               </h1>
               <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-mute)' }}>
@@ -188,7 +188,7 @@ export default function MyKeys() {
                           fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', textTransform: 'uppercase',
                           color: 'var(--accent)',
                         }}>
-                          📍 {productName}
+                          {productName}
                         </span>
                         {pkgDays !== null && (
                           <span style={{
@@ -197,7 +197,7 @@ export default function MyKeys() {
                             borderRadius: 999, fontSize: '0.6rem', fontWeight: 700,
                             fontFamily: 'var(--font-mono)', color: 'var(--text-mute)',
                           }}>
-                            ⏱ {pkgDays} Days
+                            {pkgDays} Days
                           </span>
                         )}
                         <span style={{
@@ -206,7 +206,7 @@ export default function MyKeys() {
                           borderRadius: 999, fontSize: '0.6rem',
                           fontFamily: 'var(--font-mono)', color: 'var(--text-faint)',
                         }}>
-                          📅 {formatDate(order.created_at)}
+                          {formatDate(order.created_at)}
                         </span>
                       </div>
                       <h3 style={{ margin: 0, fontWeight: 700, fontSize: '0.95rem', color: 'var(--text)' }}>
@@ -262,7 +262,7 @@ export default function MyKeys() {
                                   borderRadius: 10, cursor: 'pointer',
                                   color: isCopied ? 'var(--accent)' : 'var(--text-mute)',
                                   fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em',
-                                  transition: 'all 0.2s', flexShrink: 0,
+                                  transition: 'background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out', flexShrink: 0,
                                 }}
                               >
                                 {isCopied ? <><Check size={12} /> Copied!</> : <><Copy size={12} /> Copy</>}
@@ -288,7 +288,7 @@ export default function MyKeys() {
                       fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-mute)',
                       textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4,
                     }}>
-                      Write Review 💬
+                      Write review
                     </a>
                   </div>
                 </div>

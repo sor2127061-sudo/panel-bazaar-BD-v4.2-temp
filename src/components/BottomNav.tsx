@@ -44,7 +44,7 @@ export default function BottomNav() {
                   boxShadow: '0 0 10px var(--accent-g)',
                 }} />
               )}
-              <div style={{ transform: active ? 'scale(1.1)' : 'scale(1)', transition: 'transform 0.22s cubic-bezier(0.34,1.56,0.64,1)' }}>
+              <div>
                 <Icon size={21} strokeWidth={active ? 2.2 : 1.7} />
               </div>
               <span style={{ fontSize: '0.52rem', fontWeight: active ? 700 : 500, lineHeight: 1, letterSpacing: '0.01em', maxWidth: 46, textAlign: 'center' }}>

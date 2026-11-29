@@ -52,11 +52,11 @@ export default function ProductDetail() {
         if (pkgError) throw pkgError;
         setPackages(pkgData || []);
 
-        const { data: stockData, error: stockError } = await supabase.from('stock_items').select('package_id').eq('is_sold', false);
+        const { data: stockData, error: stockError } = await supabase.rpc('get_stock_counts');
         if (stockError) throw stockError;
 
         const counts: { [packageId: string]: number } = {};
-        if (stockData) stockData.forEach((item: any) => { counts[item.package_id] = (counts[item.package_id] || 0) + 1; });
+        if (stockData) stockData.forEach((item: any) => { counts[item.package_id] = Number(item.available_count) || 0; });
         setStockCounts(counts);
 
         if (pkgData && pkgData.length > 0) {
@@ -118,7 +118,7 @@ export default function ProductDetail() {
     if (!deliveredItem) return;
     let str = '';
     if (deliveredItem.item_type === 'key') str = deliveredItem.key_value || '';
-    else if (deliveredItem.item_type === 'credentials') str = `USER: ${deliveredItem.username || ''} PASS: ${deliveredItem.password || ''}`;
+    else if (deliveredItem.item_type === 'credential') str = `USER: ${deliveredItem.username || ''} PASS: ${deliveredItem.password || ''}`;
     else str = deliveredItem.key_value || '';
     navigator.clipboard.writeText(str);
     setCopying(true);
@@ -163,7 +163,7 @@ export default function ProductDetail() {
   if (purchaseSuccess && deliveredItem) {
     let deliveryStr = '';
     if (deliveredItem.item_type === 'key') deliveryStr = deliveredItem.key_value || '';
-    else if (deliveredItem.item_type === 'credentials') deliveryStr = `USER: ${deliveredItem.username || ''}\nPASS: ${deliveredItem.password || ''}`;
+    else if (deliveredItem.item_type === 'credential') deliveryStr = `USER: ${deliveredItem.username || ''}\nPASS: ${deliveredItem.password || ''}`;
     else deliveryStr = deliveredItem.key_value || '';
 
     return (
@@ -266,7 +266,7 @@ export default function ProductDetail() {
               </div>
 
               <div style={{ padding: '1.25rem' }}>
-                <h1 style={{ margin: '0 0 0.3rem', fontSize: '1.2rem', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.01em' }}>
+                <h1 style={{ margin: '0 0 0.3rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--text)', letterSpacing: '-0.01em' }}>
                   {product.name}
                 </h1>
                 <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--accent)', fontWeight: 600 }}>
@@ -377,7 +377,7 @@ export default function ProductDetail() {
                           border: `1px solid ${isSelected ? 'var(--accent-g)' : 'var(--pkg-btn-border)'}`,
                           borderRadius: 14, cursor: inStock ? 'pointer' : 'not-allowed',
                           opacity: inStock ? 1 : 0.5,
-                          transition: 'all 0.18s',
+                          transition: 'background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out',
                           width: '100%',
                         }}
                       >

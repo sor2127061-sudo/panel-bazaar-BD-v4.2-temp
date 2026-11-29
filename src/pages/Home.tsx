@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { Product, Package, Category } from '../types';
 import ProductCard from '../components/ProductCard';
 import { useToast } from '../context/ToastContext';
-import { Search, Zap, ShieldCheck, Award, ShoppingCart, AlertCircle } from 'lucide-react';
+import { Search, AlertCircle } from 'lucide-react';
 
 export default function Home() {
   const { showError } = useToast();
@@ -40,11 +40,11 @@ export default function Home() {
         const [{ data: p, error: pe }, { data: pk, error: pke }, { data: s, error: se }] = await Promise.all([
           supabase.from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
           supabase.from('packages').select('*').eq('is_active', true),
-          supabase.from('stock_items').select('package_id').eq('is_sold', false),
+          supabase.rpc('get_stock_counts'),
         ]);
         if (pe) throw pe; if (pke) throw pke; if (se) throw se;
         const counts: { [k: string]: number } = {};
-        s?.forEach((i: any) => { counts[i.package_id] = (counts[i.package_id] || 0) + 1; });
+        s?.forEach((i: any) => { counts[i.package_id] = Number(i.available_count) || 0; });
         setProducts(p || []); setPackages(pk || []); setStockCounts(counts);
       } catch (err: any) { showError('Failed to load catalog. Please refresh.'); }
       finally { setIsLoading(false); }
@@ -84,30 +84,17 @@ export default function Home() {
 
       {/* ── Hero ── */}
       <div style={{ position: 'relative', overflow: 'hidden', padding: 'clamp(1.5rem,5vw,4rem) 1rem clamp(1.25rem,4vw,3rem)', textAlign: 'center' }}>
-        <div style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translate(-50%,-50%)', width: '80vmax', height: '30vmax', background: 'radial-gradient(ellipse,var(--accent-s) 0%,transparent 65%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', maxWidth: 640, margin: '0 auto' }}>
-          {/* Eyebrow */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', background: 'var(--accent-s)', border: '1px solid var(--accent-g)', borderRadius: 999, marginBottom: '1rem' }}>
-            <Zap size={10} color="var(--accent)" />
-            <span style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>Instant Digital Delivery</span>
-          </div>
-
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(1.75rem,6vw,3.5rem)', fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--text)', lineHeight: 1.1, margin: '0 0 0.75rem' }}>
-            Panel Bazaar{' '}
-            <span className="gradient-text-accent">BD</span>
+          <h1 style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(1.75rem,6vw,3.5rem)', fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--text)', lineHeight: 1.1, margin: '0 0 12px' }}>
+            Panel Bazaar BD
           </h1>
 
-          <p style={{ fontSize: 'clamp(0.78rem,2vw,0.9rem)', color: 'var(--text-mute)', maxWidth: 400, margin: '0 auto 1.25rem', lineHeight: 1.6 }}>
-            কোন প্রকার সমস্যা হলে ডাইরেক্টলি '01832538739' এই নাম্বারে সরাসরি যোগাযোগ করুন কল অথবা whatsapp
+          <p style={{ fontSize: 'clamp(0.84rem,2vw,0.95rem)', color: 'var(--text-mute)', maxWidth: 400, margin: '0 auto 16px', lineHeight: 1.6 }}>
+            সমস্যা হলে 01832538739 নম্বরে কল করুন অথবা WhatsApp-এ যোগাযোগ করুন।
           </p>
 
-          {/* Trust badges */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            {[{ icon: <ShieldCheck size={12} />, l: 'Genuine' }, { icon: <Zap size={12} />, l: 'Instant' }, { icon: <Award size={12} />, l: 'Trusted' }].map(({ icon, l }) => (
-              <div key={l} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.72rem', color: 'var(--text-mute)', fontWeight: 500 }}>
-                <span style={{ color: 'var(--accent)' }}>{icon}</span> {l}
-              </div>
-            ))}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--text-mute)', fontWeight: 500 }}>
+            {['Genuine', 'Instant', 'Trusted'].map(l => <span key={l}>{l}</span>)}
           </div>
         </div>
       </div>
@@ -131,11 +118,11 @@ export default function Home() {
         <div style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto', paddingBottom: '4px' }} className="scrollbar-none">
           {categories.map(cat => (
             <button key={cat} onClick={() => setActiveCategory(cat)} className={`cat-pill ${activeCategory === cat ? 'active' : ''}`}>
-              {cat === 'All' ? 'All' : cat}
+              {cat}
             </button>
           ))}
-          <Link to="/bundles" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.35rem 0.75rem', background: 'var(--accent-s)', border: '1px dashed var(--accent-g)', borderRadius: 999, color: 'var(--accent)', fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
-            <ShoppingCart size={10} /> Bundles
+          <Link to="/bundles" style={{ display: 'inline-flex', alignItems: 'center', padding: '0.35rem 0.75rem', background: 'var(--accent-s)', border: '1px dashed var(--accent-g)', borderRadius: 999, color: 'var(--accent)', fontSize: '0.72rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+            Bundles
           </Link>
         </div>
       </div>
@@ -143,27 +130,20 @@ export default function Home() {
       {/* ── Product Grid ── */}
       <div style={{ padding: '0 1rem' }}>
         {isLoading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '0.75rem' }}>
+          <div className="prod-grid">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="sk" style={{ borderRadius: 20, aspectRatio: '3/4' }} />
             ))}
           </div>
         ) : filtered.length > 0 ? (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.875rem' }}>
-              <div style={{ width: 3, height: 16, borderRadius: 2, background: 'var(--accent)', boxShadow: '0 0 8px var(--accent-g)' }} />
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)' }}>
+            <div style={{ marginBottom: '16px' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text)' }}>
                 {activeCategory === 'All' ? 'All Products' : activeCategory}
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '0.7rem', color: 'var(--text-mute)', marginLeft: '0.4rem' }}>{filtered.length}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '0.78rem', color: 'var(--text-mute)', marginLeft: '8px' }}>{filtered.length}</span>
               </span>
             </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2,1fr)',
-              gap: '0.75rem',
-            }}>
-              {/* 3 columns on wider mobile / tablet */}
-              <style>{`@media(min-width:480px){.prod-grid{grid-template-columns:repeat(3,1fr)!important;}}@media(min-width:768px){.prod-grid{grid-template-columns:repeat(4,1fr)!important;gap:1rem!important;}}`}</style>
+            <div className="prod-grid">
               {filtered.map(product => {
                 const m = productMetrics[product.id] || { minPrice: null, hasStock: false };
                 return <ProductCard key={product.id} product={product} minPrice={m.minPrice} hasStock={m.hasStock} demoUrl={extractYoutubeLink(product.description)} />;
@@ -174,7 +154,7 @@ export default function Home() {
           <div className="empty-state">
             <AlertCircle size={36} color="var(--text-faint)" />
             <div>
-              <p style={{ margin: 0, fontWeight: 700, color: 'var(--text-dim)', fontSize: '0.9rem' }}>Nothing found</p>
+              <p style={{ margin: 0, fontWeight: 600, color: 'var(--text-dim)', fontSize: '0.9rem' }}>Nothing found</p>
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.78rem', color: 'var(--text-mute)' }}>Try different keywords or clear filters.</p>
             </div>
             {(searchQuery || activeCategory !== 'All') && (

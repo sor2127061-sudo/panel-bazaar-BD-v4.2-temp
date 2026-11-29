@@ -8,7 +8,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { StockItem } from '../types';
 import { Package, ShieldCheck, Zap, Coins, Check, Copy, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 
 export default function Bundles() {
@@ -69,42 +68,17 @@ export default function Bundles() {
       return;
     }
     try {
-      const components = bundle.bundle_components || [];
-      if (components.length === 0) throw new Error('This bundle has no component items attached!');
-      const claimedStockItems: StockItem[] = [];
-      for (const comp of components) {
-        const packageItem = comp.packages;
-        if (!packageItem) throw new Error('Some package components in this bundle are currently inactive!');
-        const { data: stockRecords, error: stockFetchErr } = await supabase
-          .from('stock_items').select('*').eq('package_id', packageItem.id).eq('is_sold', false).limit(1);
-        if (stockFetchErr || !stockRecords || stockRecords.length === 0)
-          throw new Error(`Component "${packageItem.products?.name || 'license'}" is currently out of stock inside this bundle!`);
-        claimedStockItems.push(stockRecords[0] as StockItem);
-      }
-      const newBalance = freshBalance - price;
-      const { error: deductErr } = await supabase.from('users').update({ balance: newBalance }).eq('id', user.id);
-      if (deductErr) throw new Error(`Balance deduction failed: ${deductErr.message}`);
-      for (const stockItem of claimedStockItems) {
-        const { error: sellErr } = await supabase.from('stock_items')
-          .update({ is_sold: true, sold_to: user.id, sold_at: new Date().toISOString() }).eq('id', stockItem.id);
-        if (sellErr) {
-          await supabase.from('users').update({ balance: freshBalance }).eq('id', user.id);
-          throw new Error(`Stock assignment failed: ${sellErr.message}`);
-        }
-      }
-      const { data: orderRow, error: orderErr } = await supabase
-        .from('orders').insert([{ user_id: user.id, source: 'bundle', bundle_id: bundle.id, amount_paid: price, stat: 'completed', delivered_at: new Date().toISOString() }]).select().single();
-      if (orderErr) console.warn('Logging bundle order err:', orderErr.message);
-      const orderId = orderRow?.id;
-      if (orderId) {
-        await supabase.from('order_items').insert(claimedStockItems.map(stk => ({ order_id: orderId, stock_item_id: stk.id })));
-      }
-      await supabase.from('transactions').insert([{ user_id: user.id, type: 'purchase', amount: -price, balance_after: newBalance, note: `Purchased Bundle Pack: ${bundle.name}` }]);
-      showSuccess('Bundle purchased successfully!');
-      const deliveredList = claimedStockItems.map(stk => {
-        const compObj = components.find((c: any) => c.package_id === stk.package_id);
-        return { ...stk, product_name: compObj?.packages?.products?.name || 'Product Key' };
+      const { data: rpcData, error: rpcError } = await supabase.rpc('process_action', {
+        p_action: 'buy_bundle',
+        p_data: { bundle_id: bundle.id },
       });
+      if (rpcError) throw rpcError;
+      if (!rpcData?.success) throw new Error('Bundle purchase failed!');
+      showSuccess('Bundle purchased successfully!');
+      const deliveredList = (rpcData.delivered || []).map((stk: any, idx: number) => ({
+        id: `${rpcData.order_id || 'bundle'}-${idx}`,
+        ...stk,
+      }));
       setDeliveredItems(deliveredList);
       setPurchaseSuccess(true);
       await refreshBalance();
@@ -150,7 +124,7 @@ export default function Bundles() {
             <Package size={20} color="var(--accent)" />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text)' }}>
               Custom Super Bundles
             </h1>
             <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-mute)' }}>
@@ -172,7 +146,7 @@ export default function Bundles() {
                 <ShieldCheck size={20} color="#000" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1rem', color: 'var(--accent)' }}>Bundle Acquired! 🎉</h3>
+                <h3 style={{ margin: 0, fontWeight: 600, fontSize: '1rem', color: 'var(--accent)' }}>Bundle Acquired!</h3>
                 <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-mute)' }}>Your genuine license keys are ready below.</p>
               </div>
             </div>
@@ -181,7 +155,7 @@ export default function Bundles() {
               {deliveredItems.map(item => {
                 let displayVal = '';
                 if (item.item_type === 'key') displayVal = item.key_value || '';
-                else if (item.item_type === 'credentials') displayVal = `USER: ${item.username || ''} PASS: ${item.password || ''}`;
+                else if (item.item_type === 'credential') displayVal = `USER: ${item.username || ''} PASS: ${item.password || ''}`;
                 else displayVal = item.key_value || '';
                 const isCopied = copiedId === item.id;
                 return (
@@ -257,7 +231,7 @@ export default function Bundles() {
                     {/* Bundle header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
                       <div>
-                        <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 800, color: 'var(--text)' }}>
+                        <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>
                           {bundle.name}
                         </h3>
                         {bundle.description && (
