@@ -29,7 +29,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       <div className="modal-box">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.125rem', borderBottom: '1px solid var(--line)' }}>
           <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text)' }}>{title}</span>
-          <button onClick={onClose} style={{ width: 28, height: 28, background: 'var(--glass)', border: '1px solid var(--line-2)', borderRadius: 7, display: 'flex', alignItems: 'center', justifyCo[...]
+          <button onClick={onClose} style={{ width: 28, height: 28, background: 'var(--glass)', border: '1px solid var(--line-2)', borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <X size={16} />
           </button>
         </div>
@@ -39,7 +39,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-const inp: React.CSSProperties = { width: '100%', padding: '0.75rem 0.875rem', background: 'var(--input-bg)', border: '1px solid var(--line-2)', borderRadius: 11, color: 'var(--text)', fontFamily:[...]
+const inp: React.CSSProperties = { width: '100%', padding: '0.75rem 0.875rem', background: 'var(--input-bg)', border: '1px solid var(--line-2)', borderRadius: 11, color: 'var(--text)', fontFamily: 'inherit' };
 const ta: React.CSSProperties = { ...inp, resize: 'vertical', minHeight: 160, lineHeight: 1.6, fontSize: 14 };
 const sel: React.CSSProperties = { ...inp };
 
@@ -308,7 +308,7 @@ export default function AdminDashboard() {
         {/* Header */}
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1rem' }}>
           <div style={{ display:'flex', alignItems:'center', gap:'0.75rem' }}>
-            <div style={{ width:40, height:40, borderRadius:12, background:'var(--accent-s)', border:'1px solid var(--accent-g)', display:'flex', alignItems:'center', justifyContent:'center', fle[...]
+            <div style={{ width:40, height:40, borderRadius:12, background:'var(--accent-s)', border:'1px solid var(--accent-g)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
               <Settings size={18} color="var(--accent)" />
             </div>
             <div>
@@ -319,7 +319,7 @@ export default function AdminDashboard() {
           <div style={{ display:'flex', gap:'0.4rem' }}>
             <button
               onClick={() => window.scrollTo({top:0,behavior:'smooth'})}
-              style={{ padding:'0.45rem 0.7rem', background:'var(--glass)', border:'1px solid var(--line-2)', borderRadius:9, fontSize:'0.68rem', color:'var(--text-dim)', cursor:'pointer', displa[...]
+              style={{ padding:'0.45rem 0.7rem', background:'var(--glass)', border:'1px solid var(--line-2)', borderRadius:9, fontSize:'0.68rem', color:'var(--text-dim)', cursor:'pointer', display:'flex', alignItems:'center', gap:'0.3rem' }}
             >
               <RefreshCw size={12} /> রিফ্রেশ
             </button>
@@ -341,7 +341,7 @@ export default function AdminDashboard() {
         {activeTab === 'overview' && (
           <div>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:'0.75rem', marginBottom:'1.25rem' }}>
-              <style>{`@media(min-width:480px){.stat-grid{grid-template-columns:repeat(3,1fr)!important;}}@media(min-width:768px){.stat-grid{grid-template-columns:repeat(6,1fr)!important;}}`}</st[...]
+              <style>{`@media(min-width:480px){.stat-grid{grid-template-columns:repeat(3,1fr)!important;}}@media(min-width:768px){.stat-grid{grid-template-columns:repeat(6,1fr)!important;}}`}</style>
               {[
                 {l:'Revenue',    v:`৳${stats.revenue.toLocaleString()}`, c:'var(--accent)'},
                 {l:'Products',   v:stats.products,   c:'#818cf8'},
@@ -351,7 +351,7 @@ export default function AdminDashboard() {
                 {l:'Requests',   v:stats.pending,     c:'#f59e0b'},
               ].map(({l,v,c}) => (
                 <div key={l} className="stat-card">
-                  <div style={{ fontSize:'0.58rem', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--text-mute)', fontFamily:'var(--font-mono)', marginBottom:'0.35re[...]
+                  <div style={{ fontSize:'0.58rem', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--text-mute)', fontFamily:'var(--font-mono)', marginBottom:'0.35rem' }}>{l}</div>
                   <div style={{ fontFamily:'var(--font-mono)', fontSize:'1.35rem', fontWeight:700, color:c }}>{v}</div>
                 </div>
               ))}
@@ -382,7 +382,7 @@ export default function AdminDashboard() {
           <div>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
               <span style={{ fontWeight:700, fontSize:'0.875rem', color:'var(--text)' }}>Products ({products.length})</span>
-              <button onClick={() => { setEditProd(null); setPName(''); setPDesc(''); setPCat(categories[0]?.name || ''); setPImg(''); setPActive(true); setPSort(0); setShowProd(true); }} classNa[...]
+              <button onClick={() => { setEditProd(null); setPName(''); setPDesc(''); setPCat(categories[0]?.name || ''); setPImg(''); setPActive(true); setPSort(0); setShowProd(true); }} className="btn-accent" style={{ fontSize:'0.72rem', padding:'0.45rem 0.875rem' }}>
                 <Plus size={13} /> Add
               </button>
             </div>
@@ -395,13 +395,13 @@ export default function AdminDashboard() {
                     <span className="badge badge-dim" style={{ marginTop:2 }}>{p.category}</span>
                   </div>
                   <div style={{ display:'flex', gap:'0.35rem', flexShrink:0 }}>
-                    <button onClick={() => toggleProd(p.id, p.is_active)} className={`badge ${p.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25rem 0[...]
+                    <button onClick={() => toggleProd(p.id, p.is_active)} className={`badge ${p.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25rem 0.5rem', fontSize:'0.65rem' }}>
                       {p.is_active?'On':'Off'}
                     </button>
-                    <button onClick={() => { setEditProd(p); setPName(p.name); setPDesc(p.description||''); setPCat(p.category); setPImg(p.image_url||''); setPActive(p.is_active); setPSort(p.sort[...]
+                    <button onClick={() => { setEditProd(p); setPName(p.name); setPDesc(p.description||''); setPCat(p.category); setPImg(p.image_url||''); setPActive(p.is_active); setPSort(p.sort_order); setShowProd(true); }} style={{ width:30, height:30, background:'rgba(99,102,241,0.07)', border:'1px solid rgba(99,102,241,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <Edit2 size={12} />
                     </button>
-                    <button onClick={() => delProd(p.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex',[...]
+                    <button onClick={() => delProd(p.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -429,10 +429,10 @@ export default function AdminDashboard() {
                     <div style={{ fontFamily:'var(--font-mono)', fontSize:'0.63rem', color:'var(--text-mute)', marginTop:2 }}>/{cat.slug} · order: {cat.sort_order}</div>
                   </div>
                   <div style={{ display:'flex', gap:'0.35rem', flexShrink:0 }}>
-                    <button onClick={() => toggleCat(cat.id, cat.is_active)} className={`badge ${cat.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25[...]
+                    <button onClick={() => toggleCat(cat.id, cat.is_active)} className={`badge ${cat.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25rem 0.5rem', fontSize:'0.65rem' }}>
                       {cat.is_active?'Active':'Off'}
                     </button>
-                    <button onClick={() => delCat(cat.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex'[...]
+                    <button onClick={() => delCat(cat.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -448,7 +448,7 @@ export default function AdminDashboard() {
           <div>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
               <span style={{ fontWeight:700, fontSize:'0.875rem', color:'var(--text)' }}>Packages ({packages.length})</span>
-              <button onClick={() => { setEditPkg(null); setKgProd(products[0]?.id||''); setKgDays(30); setKgPrice(0); setKgActive(true); setShowPkg(true); }} className="btn-accent" style={{ font[...]
+              <button onClick={() => { setEditPkg(null); setKgProd(products[0]?.id||''); setKgDays(30); setKgPrice(0); setKgActive(true); setShowPkg(true); }} className="btn-accent" style={{ fontSize:'0.72rem', padding:'0.45rem 0.875rem' }}>
                 <Plus size={13} /> Add
               </button>
             </div>
@@ -463,10 +463,10 @@ export default function AdminDashboard() {
                     </div>
                     <div style={{ display:'flex', gap:'0.35rem', flexShrink:0 }}>
                       <span className={`badge ${pk.is_active?'badge-green':'badge-dim'}`}>{pk.is_active?'Active':'Off'}</span>
-                      <button onClick={() => { setEditPkg(pk); setKgProd(pk.product_id); setKgDays(pk.days); setKgPrice(Number(pk.price)); setKgActive(pk.is_active); setShowPkg(true); }} style={{[...]
+                      <button onClick={() => { setEditPkg(pk); setKgProd(pk.product_id); setKgDays(pk.days); setKgPrice(Number(pk.price)); setKgActive(pk.is_active); setShowPkg(true); }} style={{ width:30, height:30, background:'rgba(99,102,241,0.07)', border:'1px solid rgba(99,102,241,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                         <Edit2 size={12} />
                       </button>
-                      <button onClick={() => delPkg(pk.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex[...]
+                      <button onClick={() => delPkg(pk.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                         <Trash2 size={12} />
                       </button>
                     </div>
@@ -486,7 +486,7 @@ export default function AdminDashboard() {
                 <span className="badge badge-green">{stats.available} available</span>
                 <span className="badge badge-red" style={{ marginLeft:4 }}>{stats.sold} sold</span>
               </div>
-              <button onClick={() => { setSkPkg(packages[0]?.id||''); setSkType('key'); setSkKey(''); setSkUser(''); setSkPass(''); setSkBulk(''); setSkBulkMode(false); setShowStock(true); }} cla[...]
+              <button onClick={() => { setSkPkg(packages[0]?.id||''); setSkType('key'); setSkKey(''); setSkUser(''); setSkPass(''); setSkBulk(''); setSkBulkMode(false); setShowStock(true); }} className="btn-accent" style={{ fontSize:'0.72rem', padding:'0.45rem 0.875rem' }}>
                 <Plus size={13} /> Add
               </button>
             </div>
@@ -495,7 +495,7 @@ export default function AdminDashboard() {
                 const pkg = s.packages;
                 const val = s.item_type==='key' ? s.key_value : s.username ? `${s.username}/${s.password}` : s.key_value;
                 return (
-                  <div key={s.id} style={{ display:'flex', alignItems:'center', gap:'0.6rem', padding:'0.625rem 0.875rem', background:'var(--bg-1)', border:'1px solid var(--line)', borderRadius:1[...]
+                  <div key={s.id} style={{ display:'flex', alignItems:'center', gap:'0.6rem', padding:'0.625rem 0.875rem', background:'var(--bg-1)', border:'1px solid var(--line)', borderRadius:12 }}>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ fontFamily:'var(--font-mono)', fontSize:'0.72rem', color:'var(--accent)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{val}</div>
                       <div style={{ fontSize:'0.63rem', color:'var(--text-mute)', marginTop:1 }}>{pkg?.products?.name} · {pkg?.days}d · {s.item_type}</div>
@@ -503,7 +503,7 @@ export default function AdminDashboard() {
                     <div style={{ display:'flex', gap:'0.35rem', flexShrink:0, alignItems:'center' }}>
                       <span className={`badge ${s.is_sold?'badge-red':'badge-green'}`}>{s.is_sold?'Sold':'Free'}</span>
                       {!s.is_sold && (
-                        <button onClick={() => delStock(s.id)} style={{ width:28, height:28, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:7, display:'f[...]
+                        <button onClick={() => delStock(s.id)} style={{ width:28, height:28, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:7, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                           <Trash2 size={11} />
                         </button>
                       )}
@@ -521,7 +521,7 @@ export default function AdminDashboard() {
             <div style={{ fontWeight:700, fontSize:'0.875rem', color:'var(--text)', marginBottom:'0.875rem' }}>Orders ({orders.length})</div>
             <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
               {orders.map((o:any) => (
-                <div key={o.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.75rem', padding:'0.75rem', background:'var(--bg-1)', border:'1px solid var(--l[...]
+                <div key={o.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.75rem', padding:'0.75rem', background:'var(--bg-1)', border:'1px solid var(--line)', borderRadius:12 }}>
                   <div>
                     <div style={{ fontFamily:'var(--font-mono)', fontSize:'0.68rem', color:'var(--text-mute)' }}>#{o.id.slice(-5).toUpperCase()}</div>
                     <div style={{ fontSize:'0.78rem', fontWeight:600, color:'var(--text)', marginTop:1 }}>{o.users?.email?.split('@')[0] || o.user_id.slice(0,8)}</div>
@@ -584,13 +584,13 @@ export default function AdminDashboard() {
                     <div style={{ fontSize:'0.65rem', color:'var(--text-mute)', marginTop:2 }}>{a.message.substring(0, 80)}...</div>
                   </div>
                   <div style={{ display:'flex', gap:'0.35rem', flexShrink:0 }}>
-                    <button onClick={() => toggleAnn(a.id, a.is_active)} className={`badge ${a.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25rem 0[...]
+                    <button onClick={() => toggleAnn(a.id, a.is_active)} className={`badge ${a.is_active?'badge-green':'badge-dim'}`} style={{ cursor:'pointer', border:'none', padding:'0.25rem 0.5rem', fontSize:'0.65rem' }}>
                       {a.is_active?'On':'Off'}
                     </button>
                     <button onClick={() => { setEditAnn(a); setAnnTitle(a.title); setAnnMessage(a.message); setAnnType(a.type); setAnnActive(a.is_active); setShowAnn(true); }} style={{ width:30, height:30, background:'var(--glass)', border:'1px solid var(--line-2)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', color:'var(--text-dim)' }}>
                       <Edit2 size={12} />
                     </button>
-                    <button onClick={() => delAnn(a.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex',[...]
+                    <button onClick={() => delAnn(a.id)} style={{ width:30, height:30, background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.18)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -611,7 +611,7 @@ export default function AdminDashboard() {
               <Field label="Primary Color">
                 <div style={{ display:'flex', gap:'0.5rem' }}>
                   <input style={{ ...inp, flex:1 }} type="text" value={brandColor} onChange={e=>setBrandColor(e.target.value)} placeholder="#10b981" />
-                  <input type="color" value={brandColor} onChange={e=>setBrandColor(e.target.value)} style={{ width:44, height:44, borderRadius:10, border:'none', cursor:'pointer', padding:2, bac[...]
+                  <input type="color" value={brandColor} onChange={e=>setBrandColor(e.target.value)} style={{ width:44, height:44, borderRadius:10, border:'none', cursor:'pointer', padding:2, background:'transparent' }} />
                 </div>
               </Field>
               <button type="submit" className="btn-accent" style={{ width:'100%' }}><Save size={14} /> Save Branding</button>
@@ -688,7 +688,7 @@ export default function AdminDashboard() {
                 {packages.map(pk => { const prod = products.find(p=>p.id===pk.product_id); return <option key={pk.id} value={pk.id}>{prod?.name} — {pk.days}d — ৳{pk.price}</option>; })}
               </select>
             </Field>
-            <Field label="Type"><select style={sel} value={skType} onChange={e=>setSkType(e.target.value)}><option value="key">License Key</option><option value="credentials">Credentials</option>[...]
+            <Field label="Type"><select style={sel} value={skType} onChange={e=>setSkType(e.target.value)}><option value="key">License Key</option><option value="credentials">Credentials</option><option value="custom">Custom</option></select></Field>
             <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
               <input type="checkbox" checked={skBulkMode} onChange={e=>setSkBulkMode(e.target.checked)} id="sb" style={{ width:16, height:16, accentColor:'var(--accent)' }} />
               <label htmlFor="sb" style={{ fontSize:'0.78rem', color:'var(--text-dim)', cursor:'pointer' }}>Bulk insert (one per line)</label>
@@ -696,7 +696,7 @@ export default function AdminDashboard() {
             {skBulkMode
               ? <Field label="Values (one per line)"><textarea style={{ ...ta, minHeight:100 }} value={skBulk} onChange={e=>setSkBulk(e.target.value)} placeholder={"KEY1\nKEY2\nKEY3"} /></Field>
               : skType === 'credentials'
-                ? <><Field label="Username"><input style={inp} type="text" value={skUser} onChange={e=>setSkUser(e.target.value)} /></Field><Field label="Password"><input style={inp} type="text" [...]
+                ? <><Field label="Username"><input style={inp} type="text" value={skUser} onChange={e=>setSkUser(e.target.value)} /></Field><Field label="Password"><input style={inp} type="text" value={skPass} onChange={e=>setSkPass(e.target.value)} /></Field></>
                 : <Field label="Key Value"><input style={inp} type="text" value={skKey} onChange={e=>setSkKey(e.target.value)} placeholder="XXXX-XXXX-XXXX" /></Field>
             }
             <div style={{ display:'flex', gap:'0.5rem' }}>
