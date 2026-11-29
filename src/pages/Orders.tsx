@@ -107,7 +107,7 @@ export default function Orders() {
             <ClipboardList size={20} color="var(--accent)" />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text)' }}>
               My Orders
             </h1>
             <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-mute)' }}>

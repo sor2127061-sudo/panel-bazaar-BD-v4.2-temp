@@ -9,10 +9,10 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Transaction } from '../types';
-import { User as UserIcon, RefreshCw, Copy, Check, LogOut, Settings, Award, History, TrendingUp, KeyRound, Loader2, Wallet, ShoppingBag } from 'lucide-react';
+import { User as UserIcon, RefreshCw, Copy, Check, LogOut, Settings, Award, History, TrendingUp, KeyRound, Loader2, Wallet, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 export default function Account() {
-  const { user, balance, refreshBalance, updateProfileName } = useAuth();
+  const { user, dbUser, balance, refreshBalance, updateProfileName } = useAuth();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
 
@@ -34,7 +34,7 @@ export default function Account() {
     try {
       setStatsLoading(true);
       const { data: completedOrders, error: ordersErr } = await supabase
-        .from('orders').select('amount_paid').eq('user_id', user.id).eq('stat', 'completed');
+        .from('orders').select('amount_paid').eq('user_id', user.id).in('stat', ['delivered', 'completed']);
       if (ordersErr) throw ordersErr;
       if (completedOrders) {
         setTotalOrders(completedOrders.length);
@@ -162,7 +162,7 @@ export default function Account() {
               {user.display_name ? user.display_name.charAt(0).toUpperCase() : (user.email?.charAt(0).toUpperCase() || 'U')}
             </div>
             <div>
-              <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text)' }}>
+              <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--text)' }}>
                 {user.display_name || user.email?.split('@')[0]}
               </h1>
               <p style={{ margin: '0.2rem 0 0', fontSize: '0.73rem', color: 'var(--text-mute)' }}>{user.email}</p>
@@ -177,15 +177,22 @@ export default function Account() {
               </span>
             </div>
           </div>
-          <button onClick={handleLogout} style={{
-            display: 'flex', alignItems: 'center', gap: '0.4rem',
-            padding: '0.5rem 1rem', borderRadius: 10,
-            background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)',
-            color: '#f87171', fontSize: '0.75rem', fontWeight: 700,
-            cursor: 'pointer', letterSpacing: '0.04em', textTransform: 'uppercase',
-          }}>
-            <LogOut size={13} /> Log Out
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {dbUser?.role === 'admin' && (
+              <button onClick={() => navigate('/admin')} className="btn-accent" style={{ fontSize: '0.75rem', padding: '0.5rem 0.95rem' }}>
+                <ShieldCheck size={14} /> Admin Console
+              </button>
+            )}
+            <button onClick={handleLogout} style={{
+              display: 'flex', alignItems: 'center', gap: '0.4rem',
+              padding: '0.5rem 1rem', borderRadius: 10,
+              background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)',
+              color: '#f87171', fontSize: '0.75rem', fontWeight: 700,
+              cursor: 'pointer', letterSpacing: '0.04em', textTransform: 'uppercase',
+            }}>
+              <LogOut size={13} /> Log Out
+            </button>
+          </div>
         </div>
 
         {/* ── Balance + Stats ── */}

@@ -84,7 +84,7 @@ export default function StockRequest() {
             <PlusCircle size={20} color="var(--accent)" />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>Request Stock</h1>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text)' }}>Request Stock</h1>
             <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-mute)' }}>
               Product out of stock? Submit a request and we'll restock it shortly.
             </p>
