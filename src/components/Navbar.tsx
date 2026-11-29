@@ -136,7 +136,7 @@ export default function Navbar() {
 
       {/* Drawer */}
       <div style={{
-        position: 'fixed', top: 56, right: 0, bottom: 0,
+        position: 'fixed', top: 'calc(56px + var(--sat))', right: 0, bottom: 0,
         width: 'min(290px, 84vw)', zIndex: 96,
         background: 'var(--bg-1)',
         backdropFilter: 'blur(28px) saturate(180%)',
@@ -146,7 +146,7 @@ export default function Navbar() {
         display: 'flex', flexDirection: 'column',
         boxShadow: '-12px 0 48px rgba(0,0,0,0.2)',
         overflowY: 'auto',
-        paddingBottom: 'env(safe-area-inset-bottom,0px)',
+        paddingBottom: 'var(--sab)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.875rem 1rem', borderBottom: '1px solid var(--line)' }}>
